@@ -59,7 +59,19 @@ jspm_packages/
 
 # dotenv environment variables file
 .env
-.env.test
+.env.*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# MCP
+.mcp.json
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

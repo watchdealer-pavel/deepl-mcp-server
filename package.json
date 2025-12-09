@@ -1,8 +1,7 @@
 {
   "name": "deepl-mcp-server",
-  "version": "0.1.0",
-  "description": "This server implements the Model Context Protocol (MCP) to provide high-quality text translation services by acting as an interface to the DeepL API.",
-  "private": true,
+  "version": "0.2.0",
+  "description": "MCP server for DeepL API - high-quality text translation, rephrasing, and language detection with formality control",
   "type": "module",
   "bin": {
     "deepl-mcp-server": "./build/index.js"
@@ -11,18 +10,42 @@
     "build"
   ],
   "scripts": {
-    "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
+    "build": "tsc && chmod +x build/index.js",
     "prepare": "npm run build",
     "watch": "tsc --watch",
+    "start": "node build/index.js",
     "inspector": "npx @modelcontextprotocol/inspector build/index.js"
   },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "deepl",
+    "translation",
+    "language",
+    "ai",
+    "localization",
+    "i18n"
+  ],
+  "author": "watchdealer-pavel",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/watchdealer-pavel/deepl-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/watchdealer-pavel/deepl-mcp-server/issues"
+  },
+  "homepage": "https://github.com/watchdealer-pavel/deepl-mcp-server#readme",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^0.6.0",
-    "axios": "^1.8.4",
-    "zod": "^3.24.2"
+    "@modelcontextprotocol/sdk": "^1.24.3",
+    "axios": "^1.13.2",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
-    "@types/node": "^20.11.24",
-    "typescript": "^5.3.3"
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.2"
   }
 }

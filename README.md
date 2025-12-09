@@ -1,122 +1,183 @@
 # DeepL MCP Server
 
-An MCP (Model Context Protocol) server providing DeepL translation capabilities.
+[![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+An MCP (Model Context Protocol) server providing high-quality translation capabilities via the [DeepL API](https://www.deepl.com/pro-api).
 
 ## Features
 
-This server exposes the following tools via MCP:
+This server provides 5 tools for working with DeepL:
 
-*   **`translate_text`**: Translates one or more text strings between supported languages using the DeepL API.
-*   **`list_languages`**: Retrieves the list of languages supported by the DeepL API (either source or target languages).
+| Tool | Description | Required Params |
+|------|-------------|-----------------|
+| `translate_text` | Translate text with formality control, context, and glossary support | `text`, `target_lang` |
+| `rephrase_text` | Improve text clarity and style using DeepL Write (Pro only) | `text` |
+| `get_source_languages` | List all available source languages | — |
+| `get_target_languages` | List all target languages with formality support info | — |
+| `get_usage` | Get API usage statistics (character count and limits) | — |
+
+### Translation Features
+
+- **Formality control** — Adjust tone for formal/informal contexts (supported languages: DE, FR, IT, ES, NL, PL, PT, JA, RU)
+- **Context parameter** — Provide additional context for better accuracy (not billed)
+- **Glossary support** — Use custom terminology with glossary IDs
+- **Batch translation** — Translate multiple texts in a single request
+- **Preserve formatting** — Keep original text formatting
+- **Sentence splitting control** — Control how sentences are split
+
+### API Type Auto-Detection
+
+The server automatically detects whether you're using the Free or Pro API based on your key format:
+- Keys ending in `:fx` → Free API (`api-free.deepl.com`)
+- Other keys → Pro API (`api.deepl.com`)
 
 ## Prerequisites
 
-*   **Node.js and npm/yarn:** Required to install dependencies and run the server.
-*   **DeepL API Key:** You need an API key from DeepL. Both Free and Pro plans provide API access. Sign up or learn more at [https://www.deepl.com/pro-api](https://www.deepl.com/pro-api).
+- **Node.js 18+** (including Node.js 25)
+- **DeepL API Key** — [Sign up here](https://www.deepl.com/pro-api) (Free tier available)
 
-## Installation
+## Quick Start
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/watchdealer-pavel/deepl-mcp-server.git
-    cd deepl-mcp-server
-    ```
+### 1. Clone and Build
 
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    # or
-    # yarn install
-    ```
-
-3.  **Build the server:**
-    ```bash
-    npm run build
-    ```
-    This command compiles the TypeScript source code into JavaScript, placing the output in the `build/` directory (specifically `build/index.js`).
-
-## Configuration
-
-The server requires your DeepL API key to be provided via the `DEEPL_API_KEY` environment variable. You need to configure your MCP client (like Cline/Roo Code or the Claude Desktop App) to run this server and pass the environment variable.
-
-**Example Configuration:**
-
-Below are examples for common MCP clients. **Remember to replace `/path/to/your/deepl-mcp-server/build/index.js` with the actual absolute path to the compiled server file on your system, and `YOUR_DEEPL_API_KEY` with your real DeepL API key.**
-
-### Cline / Roo Code (VS Code Extension)
-
-1.  Open your VS Code settings for MCP servers. On macOS, this is typically located at:
-    `~/Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings/mcp_settings.json`
-    *(Note: The exact path might vary based on your operating system and VS Code installation type (e.g., Insiders).)*
-
-2.  Add the following configuration block under the `mcpServers` key:
-
-    ```json
-    "deepl-translator": {
-      "command": "node",
-      "args": ["/path/to/your/deepl-mcp-server/build/index.js"], // <-- IMPORTANT: Replace with the ACTUAL absolute path to build/index.js
-      "env": {
-        "DEEPL_API_KEY": "YOUR_DEEPL_API_KEY" // <-- IMPORTANT: Replace with your DeepL API Key
-      },
-      "disabled": false,
-      "alwaysAllow": []
-    }
-    ```
-
-### Claude Desktop App
-
-1.  Open the Claude Desktop App configuration file. On macOS, this is typically located at:
-    `~/Library/Application Support/Claude/claude_desktop_config.json`
-    *(Note: The exact path might vary based on your operating system.)*
-
-2.  Add the following configuration block under the `mcpServers` key:
-
-    ```json
-    "deepl-translator": {
-      "command": "node",
-      "args": ["/path/to/your/deepl-mcp-server/build/index.js"], // <-- IMPORTANT: Replace with the ACTUAL absolute path to build/index.js
-      "env": {
-        "DEEPL_API_KEY": "YOUR_DEEPL_API_KEY" // <-- IMPORTANT: Replace with your DeepL API Key
-      },
-      "disabled": false,
-      "alwaysAllow": []
-    }
-    ```
-
-## Usage
-
-Once configured, you can invoke the server's tools from your AI assistant using the `use_mcp_tool` command/tool.
-
-### `list_languages` Example
-
-```xml
-<use_mcp_tool>
-  <server_name>deepl-translator</server_name>
-  <tool_name>list_languages</tool_name>
-  <arguments>
-    {
-      "type": "target" // Optional: "source" or "target". Defaults to listing all if omitted.
-    }
-  </arguments>
-</use_mcp_tool>
+```bash
+git clone https://github.com/watchdealer-pavel/deepl-mcp-server.git
+cd deepl-mcp-server
+npm install
 ```
 
-### `translate_text` Example
+### 2. Configure Your MCP Client
 
-```xml
-<use_mcp_tool>
-  <server_name>deepl-translator</server_name>
-  <tool_name>translate_text</tool_name>
-  <arguments>
-    {
-      "text": ["Hello world", "How are you?"], // Required: An array of strings to translate
-      "target_lang": "DE", // Required: Target language code (e.g., DE, FR, ES)
-      "source_lang": "EN" // Optional: Source language code. DeepL will auto-detect if omitted.
+Add to your MCP client configuration:
+
+**Claude Desktop** (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "deepl": {
+      "command": "node",
+      "args": ["/path/to/deepl-mcp-server/build/index.js"],
+      "env": {
+        "DEEPL_API_KEY": "your-api-key-here"
+      }
     }
-  </arguments>
-</use_mcp_tool>
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` in your project):
+
+```json
+{
+  "mcpServers": {
+    "deepl": {
+      "command": "node",
+      "args": ["/path/to/deepl-mcp-server/build/index.js"],
+      "env": {
+        "DEEPL_API_KEY": "your-api-key-here"
+      }
+    }
+  }
+}
+```
+
+### 3. Restart Your MCP Client
+
+Restart Claude Desktop or Claude Code to load the server.
+
+## Usage Examples
+
+### Basic Translation
+
+```json
+{
+  "text": "Hello, how are you?",
+  "target_lang": "DE"
+}
+```
+
+### Formal Translation with Context
+
+```json
+{
+  "text": "Thanks for your help!",
+  "target_lang": "DE",
+  "formality": "more",
+  "context": "Business email to a client"
+}
+```
+
+### Batch Translation
+
+```json
+{
+  "text": ["Hello", "Goodbye", "Thank you"],
+  "target_lang": "FR"
+}
+```
+
+### Check API Usage
+
+Use `get_usage` to see your current quota:
+
+```json
+{
+  "character_count": 12500,
+  "character_limit": 500000,
+  "characters_remaining": 487500,
+  "percent_used": "2.50%",
+  "api_type": "Free"
+}
+```
+
+## Supported Languages
+
+### Source Languages (auto-detected if omitted)
+AR, BG, CS, DA, DE, EL, EN, ES, ET, FI, FR, HU, ID, IT, JA, KO, LT, LV, NB, NL, PL, PT, RO, RU, SK, SL, SV, TR, UK, ZH
+
+### Target Languages
+All source languages plus regional variants:
+- `EN-GB` — British English
+- `EN-US` — American English
+- `PT-BR` — Brazilian Portuguese
+- `PT-PT` — European Portuguese
+- `ZH-HANS` — Simplified Chinese
+- `ZH-HANT` — Traditional Chinese
+
+Use `get_target_languages` for a complete list with formality support indicators.
+
+## Error Handling
+
+The server handles common API errors:
+- **400** — Invalid parameters
+- **401/403** — Authentication failed
+- **429** — Rate limit exceeded
+- **456** — Quota exceeded
+
+## Development
+
+```bash
+# Watch mode (auto-rebuild)
+npm run watch
+
+# Manual build
+npm run build
+
+# Run the server
+npm start
+
+# Test with MCP Inspector
+npm run inspector
 ```
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT License — see [LICENSE](LICENSE) file.
+
+## Links
+
+- [DeepL API Documentation](https://developers.deepl.com/docs)
+- [DeepL Pro API](https://www.deepl.com/pro-api) — Sign up for API access
+- [Model Context Protocol](https://modelcontextprotocol.io) — MCP documentation
