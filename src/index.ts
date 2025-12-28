@@ -357,7 +357,7 @@ class DeepLServer {
       throw error;
     } else if (error instanceof z.ZodError) {
       errorCode = ErrorCode.InvalidParams;
-      errorMessage = `Validation error: ${error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`;
+      errorMessage = `Validation error: ${error.issues.map((e: z.ZodIssue) => `${e.path.join('.')}: ${e.message}`).join(', ')}`;
     } else if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<{ message?: string }>;
       const status = axiosError.response?.status;
