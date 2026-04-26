@@ -495,20 +495,13 @@ class DeepLServer {
   private async requestVoiceSession(args: unknown) {
     const validated = VoiceSessionInputSchema.parse(args);
     const response = await this.axiosInstance.post('/v3/voice/realtime', validated);
-    return this.textResponse(this.redactVoiceToken(response.data));
+    return this.textResponse(response.data);
   }
 
   private async reconnectVoiceSession(args: unknown) {
     const validated = VoiceReconnectInputSchema.parse(args ?? {});
     const response = await this.axiosInstance.get('/v3/voice/realtime', { params: validated });
-    return this.textResponse(this.redactVoiceToken(response.data));
-  }
-
-  private redactVoiceToken(data: unknown) {
-    if (data && typeof data === 'object' && 'token' in data) {
-      return { ...(data as Record<string, unknown>), token: '<redacted: one-time ephemeral voice token>' };
-    }
-    return data;
+    return this.textResponse(response.data);
   }
 
   private async uploadDocument(args: unknown) {

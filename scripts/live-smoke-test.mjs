@@ -45,11 +45,18 @@ function assertOk(label, result) {
 }
 
 function summarize(value) {
-  if (Array.isArray(value)) return { count: value.length, sample: value.slice(0, 2) };
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, val]) => [key, key === 'document_key' ? '<redacted>' : val]));
-  }
+  if (Array.isArray(value)) return { count: value.length, sample: value.slice(0, 2).map(redactSensitiveFields) };
+  if (value && typeof value === 'object') return redactSensitiveFields(value);
   return value;
+}
+
+function redactSensitiveFields(value) {
+  if (Array.isArray(value)) return value.map(redactSensitiveFields);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key, val]) => [
+    key,
+    ['document_key', 'token'].includes(key) ? '<redacted>' : redactSensitiveFields(val),
+  ]));
 }
 
 const summary = {};
