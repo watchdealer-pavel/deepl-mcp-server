@@ -1,7 +1,7 @@
 {
   "name": "deepl-mcp-server",
-  "version": "0.2.0",
-  "description": "MCP server for DeepL API - high-quality text translation, rephrasing, and language detection with formality control",
+  "version": "0.5.0",
+  "description": "MCP server for DeepL API translation, writing, glossary, language, style rules, translation memory, voice session, usage, and document tools",
   "type": "module",
   "bin": {
     "deepl-mcp-server": "./build/index.js"
@@ -14,7 +14,8 @@
     "prepare": "npm run build",
     "watch": "tsc --watch",
     "start": "node build/index.js",
-    "inspector": "npx @modelcontextprotocol/inspector build/index.js"
+    "inspector": "npx @modelcontextprotocol/inspector build/index.js",
+    "test:live": "node scripts/live-smoke-test.mjs"
   },
   "keywords": [
     "mcp",
@@ -40,8 +41,9 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.25.1",
-    "axios": "^1.13.2",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "axios": "^1.15.2",
+    "form-data": "^4.0.5",
     "zod": "^4.2.1"
   },
   "devDependencies": {
